@@ -4,7 +4,7 @@ _ESCAPE_TABLE = str.maketrans(
         ">": "&gt;",
         "<": "&lt;",
         "'": "&#39;",
-        '"': "&quot;",
+        '"': "&#34;",
     }
 )
 """Pre-built translation table for HTML entity escaping. Using
