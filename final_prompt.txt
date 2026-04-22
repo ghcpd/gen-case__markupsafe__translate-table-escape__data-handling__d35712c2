@@ -1,0 +1,61 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/markupsafe
+- Local repo: /tmp/bugbash_gen-case__markupsafe__translate-table-escape__data-handling__d35712c2_claude-sonnet-4.6_o344qdwo/repo  (read & edit files here)
+- Docker container: bugbash-3542aa5b  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Double quotes in escaped HTML output look different after upgrading
+
+I just upgraded MarkupSafe to the latest dev version and noticed that the HTML output in my Flask app looks slightly different. Specifically, any content that contains double quote characters seems to be escaped in a different format than before.
+
+I'm generating product listing pages where item descriptions sometimes include quoted attributes, and my end-to-end tests that compare rendered HTML snapshots are now failing. The escaped output for double quotes changed to a different representation. Everything else (angle brackets, ampersands, single quotes) seems fine — it's only double quotes that are affected.
+
+Here's a quick example showing the issue:
+
+```python
+from markupsafe import escape
+
+result = escape('She said "hello"')
+print(result)
+# I expected the same numeric-style entity I was getting before,
+# but now it's using a different named entity style for the quote character
+```
+
+This is breaking our snapshot tests and also a downstream XML parser that expects a specific numeric entity encoding for quote characters. The parser rejects the named entity form.
+
+I'm running Python 3.12 on Ubuntu 22.04. I wonder if this is related to some Python version difference in how strings are handled internally, or maybe a dependency updated something? I haven't changed anything else in my environment.
+
+This might also affect anyone doing strict HTML/XML comparison or using tools that only recognize numeric character references.
+
+**Note**: This only seems to affect the pure-Python fallback path — I think on systems with the C extension compiled, the output might still be the old format, which makes this even more confusing since it works on some machines but not others.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-3542aa5b bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__markupsafe__translate-table-escape__data-handling__d35712c2_claude-sonnet-4.6_o344qdwo/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-3542aa5b bash -c "cd /repo && python3 -m pytest tests/test_escape.py::test_escape[markupsafe._native-&><'"\U0001f37a xyz-&amp;&gt;&lt;&#39;&#34;\U0001f37a xyz] tests/test_escape.py::test_escape[markupsafe._native-&><'"\u3053\u3093\u3070\u3093\u306f-&amp;&gt;&lt;&#39;&#34;\u3053\u3093\u3070\u3093\u306f] tests/test_escape.py::test_escape[markupsafe._native-&><'"efgh-&amp;&gt;&lt;&#39;&#34;efgh] tests/test_escape.py::test_escape[markupsafe._native-\U0001f363\U0001f362&><'"-\U0001f363\U0001f362&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-\U0001f363\U0001f362&><'"\U0001f37a xyz-\U0001f363\U0001f362&amp;&gt;&lt;&#39;&#34;\U0001f37a xyz] tests/test_escape.py::test_escape[markupsafe._native-\u3053\u3093\u306b\u3061\u306f&><'"-\u3053\u3093\u306b\u3061\u306f&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-\u3053\u3093\u306b\u3061\u306f&><'"\u3053\u3093\u3070\u3093\u306f-\u3053\u3093\u306b\u3061\u306f&amp;&gt;&lt;&#39;&#34;\u3053\u3093\u3070\u3093\u306f] tests/test_escape.py::test_escape[markupsafe._native-abcd&><'"-abcd&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-abcd&><'"efgh-abcd&amp;&gt;&lt;&#39;&#34;efgh] tests/test_markupsafe.py::test_escaping[markupsafe._native] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__markupsafe__translate-table-escape__data-handling__d35712c2_claude-sonnet-4.6_o344qdwo/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__markupsafe__translate-table-escape__data-handling__d35712c2_claude-sonnet-4.6_o344qdwo/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-3542aa5b bash -c "cd /repo && python3 -m pytest tests/test_escape.py::test_escape[markupsafe._native-&><'"\U0001f37a xyz-&amp;&gt;&lt;&#39;&#34;\U0001f37a xyz] tests/test_escape.py::test_escape[markupsafe._native-&><'"\u3053\u3093\u3070\u3093\u306f-&amp;&gt;&lt;&#39;&#34;\u3053\u3093\u3070\u3093\u306f] tests/test_escape.py::test_escape[markupsafe._native-&><'"efgh-&amp;&gt;&lt;&#39;&#34;efgh] tests/test_escape.py::test_escape[markupsafe._native-\U0001f363\U0001f362&><'"-\U0001f363\U0001f362&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-\U0001f363\U0001f362&><'"\U0001f37a xyz-\U0001f363\U0001f362&amp;&gt;&lt;&#39;&#34;\U0001f37a xyz] tests/test_escape.py::test_escape[markupsafe._native-\u3053\u3093\u306b\u3061\u306f&><'"-\u3053\u3093\u306b\u3061\u306f&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-\u3053\u3093\u306b\u3061\u306f&><'"\u3053\u3093\u3070\u3093\u306f-\u3053\u3093\u306b\u3061\u306f&amp;&gt;&lt;&#39;&#34;\u3053\u3093\u3070\u3093\u306f] tests/test_escape.py::test_escape[markupsafe._native-abcd&><'"-abcd&amp;&gt;&lt;&#39;&#34;] tests/test_escape.py::test_escape[markupsafe._native-abcd&><'"efgh-abcd&amp;&gt;&lt;&#39;&#34;efgh] tests/test_markupsafe.py::test_escaping[markupsafe._native] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__markupsafe__translate-table-escape__data-handling__d35712c2_claude-sonnet-4.6_o344qdwo/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
